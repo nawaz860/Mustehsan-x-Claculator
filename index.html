@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5; /* Light gray background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem; /* Add some padding for smaller screens */
+            box-sizing: border-box;
+        }
+
+        .calculator-container {
+            background-color: #ffffff; /* White background for calculator */
+            border-radius: 2rem; /* More rounded corners for the whole calculator */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); /* Soft shadow */
+            width: 100%;
+            max-width: 400px; /* Max width for portrait orientation */
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Ensure rounded corners clip content */
+            padding: 1.5rem; /* Inner padding */
+        }
+
+        .display {
+            background-color: #2c3e50; /* Dark blue-gray for display */
+            color: #ecf0f1; /* Light gray text */
+            padding: 1.5rem;
+            text-align: right;
+            border-radius: 1.5rem; /* Rounded display */
+            margin-bottom: 1.5rem;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+            overflow-x: auto; /* Allow horizontal scrolling for long numbers */
+            white-space: nowrap; /* Prevent wrapping */
+        }
+
+        .display .input {
+            font-size: 2.2rem;
+            min-height: 2.5rem;
+            line-height: 1.2;
+        }
+
+        .display .result {
+            font-size: 1.5rem;
+            color: #bdc3c7; /* Slightly lighter gray for result */
+            min-height: 1.8rem;
+            line-height: 1.2;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem; /* Gap between buttons */
+            margin-bottom: 1.5rem;
+        }
+
+        .calc-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.2rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border-radius: 9999px; /* Fully rounded buttons */
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08); /* Soft button shadow */
+            border: none; /* Remove default button border */
+        }
+
+        .calc-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .calc-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Number buttons */
+        .calc-button.number {
+            background-color: #ecf0f1; /* Light gray */
+            color: #34495e; /* Dark blue-gray text */
+        }
+
+        /* Operator buttons */
+        .calc-button.operator {
+            background-color: #3498db; /* Blue */
+            color: #ffffff;
+        }
+
+        /* Clear and Backspace buttons */
+        .calc-button.clear-backspace {
+            background-color: #e74c3c; /* Red */
+            color: #ffffff;
+        }
+
+        /* Equal button */
+        .calc-button.equals {
+            background-color: #2ecc71; /* Green */
+            color: #ffffff;
+            grid-column: span 2; /* Make equals button span two columns */
+        }
+
+        /* Scientific function buttons */
+        .calc-button.function {
+            background-color: #9b59b6; /* Purple */
+            color: #ffffff;
+            font-size: 1.1rem; /* Smaller font for functions */
+            padding: 1rem;
+        }
+
+        /* Mode toggle button */
+        .mode-toggle-button {
+            background-color: #f39c12; /* Orange */
+            color: #ffffff;
+            font-size: 1.1rem;
+            padding: 0.8rem 1.2rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            border: none;
+            margin-bottom: 1.5rem;
+            align-self: center; /* Center the button */
+        }
+
+        .mode-toggle-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .mode-toggle-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Section styles for quadratic and matrix */
+        .section-container {
+            background-color: #f9f9f9;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .section-container h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .section-container input[type="number"],
+        .section-container textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 0.75rem;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            box-sizing: border-box; /* Include padding in width */
+            background-color: #ffffff;
+            color: #34495e;
+            resize: vertical; /* Allow vertical resizing for textareas */
+        }
+
+        .section-container textarea {
+            min-height: 80px;
+        }
+
+        .section-container button {
+            background-color: #1abc9c; /* Turquoise */
+            color: #ffffff;
+            padding: 0.8rem 1.2rem;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            align-self: center; /* Center the button */
+        }
+
+        .section-container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .section-container button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-result {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background-color: #ecf0f1;
+            border-radius: 0.75rem;
+            color: #34495e;
+            font-size: 0.95rem;
+            white-space: pre-wrap; /* Preserve whitespace and wrap text */
+            word-wrap: break-word; /* Break long words */
+        }
+
+        /* Responsive adjustments for smaller screens */
+        @media (max-width: 600px) {
+            .calculator-container {
+                padding: 1rem;
+                border-radius: 1.5rem;
+            }
+
+            .display {
+                padding: 1rem;
+                margin-bottom: 1rem;
+                border-radius: 1rem;
+            }
+
+            .display .input {
+                font-size: 1.8rem;
+            }
+
+            .display .result {
+                font-size: 1.2rem;
+            }
+
+            .button-grid {
+                gap: 0.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .calc-button {
+                padding: 0.8rem;
+                font-size: 1.2rem;
+            }
+
+            .calc-button.function {
+                font-size: 0.9rem;
+                padding: 0.7rem;
+            }
+
+            .mode-toggle-button {
+                padding: 0.6rem 1rem;
+                font-size: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .section-container {
+                padding: 1rem;
+                margin-top: 1rem;
+                border-radius: 1rem;
+            }
+
+            .section-container h3 {
+                font-size: 1.1rem;
+            }
+
+            .section-container input,
+            .section-container textarea {
+                padding: 0.6rem;
+                font-size: 0.9rem;
+            }
+
+            .section-container button {
+                padding: 0.7rem 1rem;
+                font-size: 1rem;
+            }
+
+            .section-result {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <!-- Display Screen -->
+        <div class="display">
+            <div id="input-display" class="input"></div>
+            <div id="result-display" class="result">0</div>
+        </div>
+
+        <!-- Mode Toggle Button -->
+        <button id="mode-toggle" class="mode-toggle-button">Degrees</button>
+
+        <!-- Main Button Grid -->
+        <div class="button-grid">
+            <button class="calc-button clear-backspace" onclick="clearDisplay()">C</button>
+            <button class="calc-button clear-backspace" onclick="backspace()">⌫</button>
+            <button class="calc-button function" onclick="appendToDisplay('Math.sqrt(')">√</button>
+            <button class="calc-button operator" onclick="appendToDisplay('/')">÷</button>
+
+            <button class="calc-button number" onclick="appendToDisplay('7')">7</button>
+            <button class="calc-button number" onclick="appendToDisplay('8')">8</button>
+            <button class="calc-button number" onclick="appendToDisplay('9')">9</button>
+            <button class="calc-button operator" onclick="appendToDisplay('*')">×</button>
+
+            <button class="calc-button number" onclick="appendToDisplay('4')">4</button>
+            <button class="calc-button number" onclick="appendToDisplay('5')">5</button>
+            <button class="calc-button number" onclick="appendToDisplay('6')">6</button>
+            <button class="calc-button operator" onclick="appendToDisplay('-')">−</button>
+
+            <button class="calc-button number" onclick="appendToDisplay('1')">1</button>
+            <button class="calc-button number" onclick="appendToDisplay('2')">2</button>
+            <button class="calc-button number" onclick="appendToDisplay('3')">3</button>
+            <button class="calc-button operator" onclick="appendToDisplay('+')">+</button>
+
+            <button class="calc-button number" onclick="appendToDisplay('0')">0</button>
+            <button class="calc-button number" onclick="appendToDisplay('.')">.</button>
+            <button class="calc-button equals" onclick="calculate()">=</button>
+        </div>
+
+        <!-- Scientific Functions Grid -->
+        <div class="button-grid">
+            <button class="calc-button function" onclick="appendToDisplay('Math.sin(')">sin</button>
+            <button class="calc-button function" onclick="appendToDisplay('Math.cos(')">cos</button>
+            <button class="calc-button function" onclick="appendToDisplay('Math.tan(')">tan</button>
+            <button class="calc-button function" onclick="appendToDisplay('Math.pow(')">^</button>
+
+            <button class="calc-button function" onclick="appendToDisplay('Math.log10(')">log</button>
+            <button class="calc-button function" onclick="appendToDisplay('Math.log(')">ln</button>
+            <button class="calc-button function" onclick="appendToDisplay('(')">(</button>
+            <button class="calc-button function" onclick="appendToDisplay(')')">)</button>
+        </div>
+
+        <!-- Quadratic Equation Solver -->
+        <div class="section-container">
+            <h3>Quadratic Equation Solver</h3>
+            <p>ax² + bx + c = 0</p>
+            <input type="number" id="quad-a" placeholder="a">
+            <input type="number" id="quad-b" placeholder="b">
+            <input type="number" id="quad-c" placeholder="c">
+            <button onclick="solveQuadratic()">Solve Quadratic</button>
+            <div id="quad-result" class="section-result"></div>
+        </div>
+
+        <!-- Matrix Operations (2x2 for simplicity) -->
+        <div class="section-container">
+            <h3>Matrix Operations (2x2)</h3>
+            <p>Enter matrices as comma-separated values (e.g., 1,2,3,4 for [[1,2],[3,4]])</p>
+            <textarea id="matrix-a" placeholder="Matrix A (e.g., 1,2,3,4)"></textarea>
+            <textarea id="matrix-b" placeholder="Matrix B (e.g., 5,6,7,8)"></textarea>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+                <button onclick="performMatrixOperation('add')">Add</button>
+                <button onclick="performMatrixOperation('subtract')">Subtract</button>
+                <button onclick="performMatrixOperation('multiply')">Multiply</button>
+                <button onclick="performMatrixOperation('determinantA')">Det(A)</button>
+                <button onclick="performMatrixOperation('determinantB')">Det(B)</button>
+                <button onclick="performMatrixOperation('inverseA')">Inv(A)</button>
+            </div>
+            <div id="matrix-result" class="section-result"></div>
+        </div>
+    </div>
+
+    <script>
+        // DOM element references
+        const inputDisplay = document.getElementById('input-display');
+        const resultDisplay = document.getElementById('result-display');
+        const modeToggleButton = document.getElementById('mode-toggle');
+        const quadA = document.getElementById('quad-a');
+        const quadB = document.getElementById('quad-b');
+        const quadC = document.getElementById('quad-c');
+        const quadResult = document.getElementById('quad-result');
+        const matrixAInput = document.getElementById('matrix-a');
+        const matrixBInput = document.getElementById('matrix-b');
+        const matrixResult = document.getElementById('matrix-result');
+
+        // State variables
+        let currentInput = '';
+        let result = '';
+        let isDegrees = true; // true for Degrees, false for Radians
+
+        // Function to append value to the input display
+        function appendToDisplay(value) {
+            currentInput += value;
+            inputDisplay.textContent = currentInput;
+            resultDisplay.textContent = ''; // Clear previous result when new input starts
+        }
+
+        // Function to clear the display
+        function clearDisplay() {
+            currentInput = '';
+            result = '';
+            inputDisplay.textContent = '';
+            resultDisplay.textContent = '0';
+            quadResult.textContent = '';
+            matrixResult.textContent = '';
+        }
+
+        // Function for backspace
+        function backspace() {
+            currentInput = currentInput.slice(0, -1);
+            inputDisplay.textContent = currentInput;
+            if (currentInput === '') {
+                resultDisplay.textContent = '0';
+            }
+        }
+
+        // Function to calculate the result
+        function calculate() {
+            try {
+                // Replace ^ with ** for Math.pow compatibility with eval
+                let expression = currentInput.replace(/\^/g, '**');
+
+                // Special handling for square root to ensure it's closed correctly
+                expression = expression.replace(/Math\.sqrt\(([^)]*)\)/g, (match, p1) => {
+                    return `Math.sqrt(${eval(p1)})`; // Evaluate content inside sqrt
+                });
+
+                // Convert trigonometric functions based on mode
+                expression = expression.replace(/(Math\.sin|Math\.cos|Math\.tan)\(([^)]*)\)/g, (match, func, angleStr) => {
+                    const angle = eval(angleStr); // Evaluate the angle expression
+                    if (isDegrees) {
+                        return `${func}(${angle} * Math.PI / 180)`;
+                    }
+                    return `${func}(${angle})`;
+                });
+
+                result = eval(expression);
+                resultDisplay.textContent = result;
+                currentInput = result.toString(); // Set current input to result for further calculations
+            } catch (e) {
+                resultDisplay.textContent = 'Error';
+                currentInput = '';
+                console.error("Calculation Error:", e);
+            }
+        }
+
+        // Toggle between Degrees and Radians
+        modeToggleButton.addEventListener('click', () => {
+            isDegrees = !isDegrees;
+            modeToggleButton.textContent = isDegrees ? 'Degrees' : 'Radians';
+            // If there's a current trigonometric calculation, recalculate
+            if (currentInput.match(/(Math\.sin|Math\.cos|Math\.tan)/)) {
+                calculate();
+            }
+        });
+
+        // --- Scientific Functions (already handled in calculate for basic usage) ---
+        // For log base 10: Math.log10(x)
+        // For natural log (ln): Math.log(x)
+        // For power (x^y): Math.pow(x, y) or x**y (used in replacement for ^)
+        // For square root: Math.sqrt(x)
+
+        // --- Quadratic Equation Solver ---
+        function solveQuadratic() {
+            const a = parseFloat(quadA.value);
+            const b = parseFloat(quadB.value);
+            const c = parseFloat(quadC.value);
+
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                quadResult.textContent = 'Please enter valid numbers for a, b, and c.';
+                return;
+            }
+
+            if (a === 0) {
+                quadResult.textContent = 'If a is 0, this is not a quadratic equation.';
+                return;
+            }
+
+            const discriminant = b * b - 4 * a * c;
+            let solution = '';
+
+            if (discriminant > 0) {
+                const root1 = (-b + Math.sqrt(discriminant)) / (2 * a);
+                const root2 = (-b - Math.sqrt(discriminant)) / (2 * a);
+                solution = `x1 = ${root1.toFixed(4)}, x2 = ${root2.toFixed(4)}`;
+            } else if (discriminant === 0) {
+                const root = -b / (2 * a);
+                solution = `x = ${root.toFixed(4)} (double root)`;
+            } else {
+                const realPart = (-b / (2 * a)).toFixed(4);
+                const imaginaryPart = (Math.sqrt(Math.abs(discriminant)) / (2 * a)).toFixed(4);
+                solution = `x1 = ${realPart} + ${imaginaryPart}i, x2 = ${realPart} - ${imaginaryPart}i`;
+            }
+            quadResult.textContent = solution;
+        }
+
+        // --- Matrix Operations (Limited to 2x2 for this example) ---
+
+        // Helper to parse a 2x2 matrix from a comma-separated string
+        function parseMatrix(matrixStr) {
+            const values = matrixStr.split(',').map(s => parseFloat(s.trim()));
+            if (values.length !== 4 || values.some(isNaN)) {
+                throw new Error('Invalid matrix format. Enter 4 comma-separated numbers (e.g., 1,2,3,4).');
+            }
+            return [[values[0], values[1]], [values[2], values[3]]];
+        }
+
+        // Helper to format a matrix for display
+        function formatMatrix(matrix) {
+            if (!matrix || matrix.length === 0) return '[]';
+            return matrix.map(row => `[${row.map(val => val.toFixed(4)).join(', ')}]`).join('\n');
+        }
+
+        function performMatrixOperation(operation) {
+            try {
+                const matrixA = parseMatrix(matrixAInput.value);
+                let matrixB;
+                if (operation.includes('B') || operation === 'add' || operation === 'subtract' || operation === 'multiply') {
+                     matrixB = parseMatrix(matrixBInput.value);
+                }
+
+                let resultMatrix;
+                let resultScalar;
+
+                switch (operation) {
+                    case 'add':
+                        resultMatrix = addMatrices(matrixA, matrixB);
+                        matrixResult.textContent = `Matrix A + B:\n${formatMatrix(resultMatrix)}`;
+                        break;
+                    case 'subtract':
+                        resultMatrix = subtractMatrices(matrixA, matrixB);
+                        matrixResult.textContent = `Matrix A - B:\n${formatMatrix(resultMatrix)}`;
+                        break;
+                    case 'multiply':
+                        resultMatrix = multiplyMatrices(matrixA, matrixB);
+                        matrixResult.textContent = `Matrix A * B:\n${formatMatrix(resultMatrix)}`;
+                        break;
+                    case 'determinantA':
+                        resultScalar = determinant2x2(matrixA);
+                        matrixResult.textContent = `Determinant of A: ${resultScalar.toFixed(4)}`;
+                        break;
+                    case 'determinantB':
+                        resultScalar = determinant2x2(matrixB);
+                        matrixResult.textContent = `Determinant of B: ${resultScalar.toFixed(4)}`;
+                        break;
+                    case 'inverseA':
+                        resultMatrix = inverse2x2(matrixA);
+                        matrixResult.textContent = `Inverse of A:\n${formatMatrix(resultMatrix)}`;
+                        break;
+                    default:
+                        matrixResult.textContent = 'Invalid matrix operation.';
+                }
+            } catch (e) {
+                matrixResult.textContent = `Error: ${e.message}`;
+                console.error("Matrix Operation Error:", e);
+            }
+        }
+
+        // Matrix Addition (2x2)
+        function addMatrices(mat1, mat2) {
+            return [
+                [mat1[0][0] + mat2[0][0], mat1[0][1] + mat2[0][1]],
+                [mat1[1][0] + mat2[1][0], mat1[1][1] + mat2[1][1]]
+            ];
+        }
+
+        // Matrix Subtraction (2x2)
+        function subtractMatrices(mat1, mat2) {
+            return [
+                [mat1[0][0] - mat2[0][0], mat1[0][1] - mat2[0][1]],
+                [mat1[1][0] - mat2[1][0], mat1[1][1] - mat2[1][1]]
+            ];
+        }
+
+        // Matrix Multiplication (2x2)
+        function multiplyMatrices(mat1, mat2) {
+            const result = Array(2).fill(0).map(() => Array(2).fill(0));
+            for (let i = 0; i < 2; i++) {
+                for (let j = 0; j < 2; j++) {
+                    for (let k = 0; k < 2; k++) {
+                        result[i][j] += mat1[i][k] * mat2[k][j];
+                    }
+                }
+            }
+            return result;
+        }
+
+        // Determinant of a 2x2 matrix
+        function determinant2x2(mat) {
+            return mat[0][0] * mat[1][1] - mat[0][1] * mat[1][0];
+        }
+
+        // Inverse of a 2x2 matrix
+        function inverse2x2(mat) {
+            const det = determinant2x2(mat);
+            if (det === 0) {
+                throw new Error('Determinant is zero, inverse does not exist.');
+            }
+            return [
+                [mat[1][1] / det, -mat[0][1] / det],
+                [-mat[1][0] / det, mat[0][0] / det]
+            ];
+        }
+
+        // Initial display state
+        window.onload = () => {
+            clearDisplay();
+        };
+
+    </script>
+</body>
+</html>
